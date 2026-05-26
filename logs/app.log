@@ -1,0 +1,13 @@
+2026-05-20 16:29:08 | INFO | utils.logger:setup_logger:54 | Logger initialized — level=INFO, file=logs/app.log
+2026-05-20 16:29:10 | WARNING | services.chatbot_service:__init__:29 | No GEMINI_API_KEY set. Chatbot will run in mock mode.
+2026-05-20 16:29:10 | INFO | __main__:<module>:134 | Serving production frontend from: d:\HerbCare-Final-main\HerbCare-Final-main\frontend\dist
+2026-05-20 16:29:11 | INFO | utils.logger:setup_logger:54 | Logger initialized — level=INFO, file=logs/app.log
+2026-05-20 16:29:12 | WARNING | services.chatbot_service:__init__:29 | No GEMINI_API_KEY set. Chatbot will run in mock mode.
+2026-05-20 16:29:12 | INFO | __mp_main__:<module>:134 | Serving production frontend from: d:\HerbCare-Final-main\HerbCare-Final-main\frontend\dist
+2026-05-20 16:29:12 | INFO | utils.logger:setup_logger:54 | Logger initialized — level=INFO, file=logs/app.log
+2026-05-20 16:29:12 | INFO | main:<module>:134 | Serving production frontend from: d:\HerbCare-Final-main\HerbCare-Final-main\frontend\dist
+2026-05-20 16:29:12 | INFO | main:lifespan:42 | 🌱 Plant Advisory System starting up...
+2026-05-20 16:29:12 | INFO | main:lifespan:46 | ✅ Database initialized.
+2026-05-20 16:29:12 | INFO | main:lifespan:50 | ✅ MongoDB indexes initialized.
+2026-05-20 16:29:12 | INFO | main:lifespan:57 | ML models will load on demand.
+2026-05-20 16:29:12 | INFO | main:lifespan:59 | 🚀 Server running at http://0.0.0.0:8000
