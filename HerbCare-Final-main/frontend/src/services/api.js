@@ -57,6 +57,22 @@ export const api = {
     return res.json();
   },
 
+  getDynamicAdvisory: async (plantName, city) => {
+    const formData = new FormData();
+    formData.append('plant_name', plantName);
+    formData.append('city', city);
+    const res = await fetch(`${API_BASE}/api/advisory/dynamic`, {
+      method: 'POST',
+      headers: getHeaders(true),
+      body: formData,
+    });
+    if (!res.ok) {
+      const err = await res.json();
+      throw new Error(err.detail || 'Dynamic advisory generation failed');
+    }
+    return res.json();
+  },
+
   getSuitability: async (city, topN = 3) => {
     const res = await fetch(`${API_BASE}/api/advisory/suitability?city=${encodeURIComponent(city)}&top_n=${topN}`, {
       headers: getHeaders()

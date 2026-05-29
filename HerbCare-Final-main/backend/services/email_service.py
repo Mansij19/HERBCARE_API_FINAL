@@ -15,11 +15,11 @@ def send_otp_email(to_email: str, full_name: str, otp: str) -> bool:
     logs the OTP to the console so the user can easily proceed with testing.
     """
     # 1. Fallback / Dev Mode Check
-    if not settings.smtp_username or not settings.smtp_password or "@gmail.com" not in settings.smtp_username:
+    if not settings.smtp_username or not settings.smtp_password:
         logger.warning("=" * 60)
         logger.warning("📧 DEVELOPER MODE / DEMO OTP ACTIVATED")
         logger.warning(f"OTP for User '{full_name}' ({to_email}) is: {otp}")
-        logger.warning("To enable actual emails, configure SMTP_USERNAME and SMTP_PASSWORD (Gmail App Password) in your .env file.")
+        logger.warning("To enable actual emails, configure SMTP_USERNAME and SMTP_PASSWORD in your .env file.")
         logger.warning("=" * 60)
         return True
 

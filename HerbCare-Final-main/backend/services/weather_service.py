@@ -279,6 +279,7 @@ class WeatherService:
         "singapore":  (32, 85, 20, "SG", "thunderstorm"),
         "berlin":     (9,  75, 14, "DE", "overcast clouds"),
         "moscow":     (0,  80, 5,  "RU", "snow"),
+        "bhopal":     (32, 45, 2,  "IN", "sunny and clear"),
     }
 
     def _city_profile(self, city: str):

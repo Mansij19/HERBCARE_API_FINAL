@@ -52,6 +52,11 @@ const DiseaseDetection = () => {
     try {
       const data = await api.classifyPlant(selectedFile);
       setResult(data.data);
+      if (data.data && data.data.plant_type) {
+        // Convert to our format (e.g., 'Aloe Vera' -> 'aloe_vera')
+        const formattedPlantType = data.data.plant_type.toLowerCase().replace(/ /g, '_');
+        localStorage.setItem('detectedPlant', formattedPlantType);
+      }
     } catch (err) {
       setError(err.message);
     } finally {
@@ -189,15 +194,7 @@ const DiseaseDetection = () => {
                 </p>
               </div>
 
-              <div style={{ marginBottom: '1.5rem' }}>
-                <div style={{ display: 'flex', justifyContent: 'space-between', marginBottom: '0.5rem' }}>
-                  <span style={{ fontSize: '0.875rem', color: 'var(--text-tertiary)' }}>AI Confidence</span>
-                  <span style={{ fontSize: '0.875rem', fontWeight: '700' }}>{result.confidence_pct}%</span>
-                </div>
-                <div style={{ height: '8px', background: 'var(--border)', borderRadius: '4px', overflow: 'hidden' }}>
-                  <div style={{ height: '100%', background: 'var(--primary)', width: `${result.confidence_pct}%` }} />
-                </div>
-              </div>
+
 
               {result.gradcam_image && (
                 <div style={{ marginBottom: '1.5rem' }}>

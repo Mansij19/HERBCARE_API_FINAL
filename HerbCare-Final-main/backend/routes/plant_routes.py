@@ -19,7 +19,7 @@ async def classify_plant_image(
     file: UploadFile = File(..., description="Plant leaf image (JPG/PNG, max 10MB)"),
     include_explanation: bool = Query(True, description="Include Grad-CAM heatmap"),
     db: AsyncSession = Depends(get_db),
-    current_user: User | None = Depends(get_current_user_optional),
+    current_user: dict | None = Depends(get_current_user_optional),
 ):
     """
     **Classify a plant image for disease detection.**
@@ -45,7 +45,7 @@ async def classify_plant_image(
             filename=file.filename or "upload.jpg",
             include_explanation=include_explanation,
             db=db,
-            user_id=current_user.id if current_user else None
+            user_id=str(current_user["_id"]) if current_user else None
         )
         return {
             "status": "success",
@@ -62,10 +62,10 @@ async def classify_plant_image(
 async def get_prediction_history(
     limit: int = Query(20, ge=1, le=100, description="Number of records to return"),
     db: AsyncSession = Depends(get_db),
-    current_user: User = Depends(get_current_user),
+    current_user: dict = Depends(get_current_user),
 ):
     """Retrieve past plant classification predictions."""
-    history = await image_service.get_prediction_history(db=db, limit=limit, user_id=current_user.id)
+    history = await image_service.get_prediction_history(db=db, limit=limit, user_id=str(current_user["_id"]))
     return {"status": "success", "count": len(history), "data": history}
 
 

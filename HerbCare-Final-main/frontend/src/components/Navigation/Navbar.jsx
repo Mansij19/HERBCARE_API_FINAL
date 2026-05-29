@@ -15,12 +15,17 @@ const Navbar = ({ toggleSidebar, isSidebarOpen }) => {
   };
 
   const getPageTitle = (path) => {
+    if (path.startsWith('/store/product')) return '🌿 Product Details';
+    if (path.startsWith('/store/checkout')) return '💳 Checkout';
+    if (path.startsWith('/store/cart')) return '🛒 Your Cart';
+    if (path.startsWith('/store')) return '🛒 HerbCare Store';
     switch (path) {
       case '/': return 'Dashboard Overview';
       case '/disease-detection': return 'Disease Detection';
       case '/weather': return 'Weather Forecast';
       case '/advisory': return 'Plant Advisory';
       case '/chatbot': return 'AI Plant Doctor';
+      case '/herbal-remedy': return '🌿 Herbal Remedy';
       case '/settings': return 'Settings';
       default: return 'HerbCare';
     }

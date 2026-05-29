@@ -1,6 +1,7 @@
 import React from 'react';
 import { NavLink, useNavigate } from 'react-router-dom';
 import { useAuth } from '../../context/AuthContext';
+import { useCart } from '../../context/CartContext';
 import { 
   LayoutDashboard, 
   ScanSearch, 
@@ -10,11 +11,14 @@ import {
   Settings, 
   ChevronLeft, 
   ChevronRight,
-  LogOut
+  LogOut,
+  HeartPulse,
+  ShoppingBag
 } from 'lucide-react';
 
 const Sidebar = ({ isOpen, toggleSidebar }) => {
   const { logout } = useAuth();
+  const { cartCount } = useCart();
   const navigate = useNavigate();
 
   const handleLogout = () => {
@@ -27,6 +31,8 @@ const Sidebar = ({ isOpen, toggleSidebar }) => {
     { path: '/weather', icon: CloudSun, label: 'Weather Forecast' },
     { path: '/advisory', icon: Leaf, label: 'Plant Advisory' },
     { path: '/chatbot', icon: MessageSquare, label: 'AI Chatbot' },
+    { path: '/herbal-remedy', icon: HeartPulse, label: 'Herbal Remedy' },
+    { path: '/store', icon: ShoppingBag, label: 'Store', badge: cartCount },
     { path: '/settings', icon: Settings, label: 'Settings' },
   ];
 
@@ -46,7 +52,14 @@ const Sidebar = ({ isOpen, toggleSidebar }) => {
               to={item.path} 
               className={({ isActive }) => `nav-link ${isActive ? 'active' : ''}`}
             >
-              <item.icon className="nav-icon" size={22} />
+              <div style={{ position: 'relative' }}>
+                <item.icon className="nav-icon" size={22} />
+                {item.badge > 0 && (
+                  <span style={{ position: 'absolute', top: '-6px', right: '-8px', background: '#ef4444', color: 'white', borderRadius: '50%', width: '18px', height: '18px', fontSize: '0.65rem', fontWeight: '800', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
+                    {item.badge}
+                  </span>
+                )}
+              </div>
               <span className="nav-label">{item.label}</span>
             </NavLink>
           </div>

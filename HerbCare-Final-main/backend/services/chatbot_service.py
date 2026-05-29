@@ -80,4 +80,38 @@ class ChatbotService:
             logger.error(f"Chatbot failed: {e}")
             return "I'm having trouble connecting to my plant database right now. Please try again later."
 
+    async def get_dynamic_advisory(self, plant_name: str, weather_stats: dict) -> str:
+        """
+        Dynamically generate plant care advisory based on plant name and weather.
+        """
+        if not self.client:
+            temp = weather_stats.get('temp_avg', 25)
+            if temp > 35:
+                return f"Temperature is higher than ideal for {plant_name}. Increase watering frequency to twice daily and avoid direct afternoon sunlight."
+            return f"Conditions are stable for {plant_name}. Continue normal care."
+
+        prompt = (
+            f"Plant Detected: {plant_name}\n"
+            f"Weather Conditions: Temperature: {weather_stats.get('temp_avg')}°C, "
+            f"Humidity: {weather_stats.get('humidity_avg')}%, "
+            f"Rainfall: {weather_stats.get('rainfall_sum')}mm.\n"
+            "Analyze these current weather conditions against the ideal conditions for the detected plant. "
+            "Generate a smart, plant-specific advisory including dynamic stress level assessment, "
+            "smart watering recommendations, disease risk warnings, and sunlight suggestions. "
+            "Keep the response concise (2-3 sentences max) and do not use markdown formatting, just plain text."
+        )
+
+        try:
+            chat = self.client.chats.create(
+                model='gemini-2.5-flash',
+                config=types.GenerateContentConfig(
+                    system_instruction=self.system_prompt,
+                )
+            )
+            response = chat.send_message(prompt)
+            return response.text
+        except Exception as e:
+            logger.error(f"Dynamic advisory failed: {e}")
+            return f"Keep an eye on {plant_name} in these weather conditions. Maintain regular watering."
+
 chatbot_service = ChatbotService()

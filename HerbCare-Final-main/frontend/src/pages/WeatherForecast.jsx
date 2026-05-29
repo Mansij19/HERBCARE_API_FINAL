@@ -8,8 +8,12 @@ import {
   Thermometer, 
   CloudRain,
   Activity,
-  AlertCircle
+  AlertCircle,
+  Leaf,
+  CheckCircle,
+  Droplet
 } from 'lucide-react';
+import { plantProfiles } from '../data/plantProfiles';
 import { 
   Chart as ChartJS, 
   CategoryScale, 
@@ -42,6 +46,16 @@ const WeatherForecast = () => {
   const [loading, setLoading] = useState(false);
   const [data, setData] = useState(null);
   const [error, setError] = useState(null);
+  const [detectedPlantKey, setDetectedPlantKey] = useState('generic');
+  const [dynamicAdvisory, setDynamicAdvisory] = useState(null);
+  const [loadingAdvisory, setLoadingAdvisory] = useState(false);
+
+  useEffect(() => {
+    const savedPlant = localStorage.getItem('detectedPlant');
+    if (savedPlant && plantProfiles[savedPlant]) {
+      setDetectedPlantKey(savedPlant);
+    }
+  }, []);
 
   const fetchWeather = async (targetCity = city) => {
     if (!targetCity) return;
@@ -60,6 +74,23 @@ const WeatherForecast = () => {
   useEffect(() => {
     fetchWeather();
   }, []);
+
+  useEffect(() => {
+    const fetchDynamicAdvisory = async () => {
+      if (!data || detectedPlantKey === 'generic') return;
+      setLoadingAdvisory(true);
+      try {
+        const plant = plantProfiles[detectedPlantKey];
+        const res = await api.getDynamicAdvisory(plant.name, city);
+        setDynamicAdvisory(res.advisory);
+      } catch (err) {
+        console.error("Failed to fetch dynamic advisory", err);
+      } finally {
+        setLoadingAdvisory(false);
+      }
+    };
+    fetchDynamicAdvisory();
+  }, [data, detectedPlantKey, city]);
 
   const handleKeyDown = (e) => {
     if (e.key === 'Enter') fetchWeather();
@@ -117,6 +148,49 @@ const WeatherForecast = () => {
     }
   };
 
+  const getPlantInsights = () => {
+    if (!data) return null;
+    const plant = plantProfiles[detectedPlantKey];
+    const temp = data.stats.temp_avg;
+    const rainfall = data.stats.rainfall_sum;
+
+    let stressScore = 0;
+    let suitability = "Weather Suitable";
+    let statusColor = "#10b981"; // green
+    let advisory = `${plant.name} thrives in this condition.`;
+    let watering = "Moderate watering needed.";
+
+    if (temp > plant.maxTemp) {
+      stressScore += 80;
+      suitability = "Unsuitable Weather";
+      statusColor = "#ef4444"; // red
+      advisory = `${plant.name} may experience severe heat stress.`;
+      watering = "Increase watering frequency.";
+    } else if (temp < plant.minTemp) {
+      stressScore += 60;
+      suitability = "Moderate Stress";
+      statusColor = "#f59e0b"; // yellow
+      advisory = `${plant.name} prefers warmer conditions.`;
+      watering = "Avoid overwatering today.";
+    } else if (temp > plant.maxTemp - 5) {
+       stressScore += 30;
+       suitability = "Moderate Stress";
+       statusColor = "#f59e0b"; 
+       advisory = `Watch out for heat stress for ${plant.name}.`;
+    }
+
+    if (plant.waterNeed === "Low") {
+      watering = rainfall > 10 ? "Avoid watering today" : "Low watering needed";
+    }
+
+    let finalRiskScore = detectedPlantKey !== 'generic' ? Math.min(100, stressScore) : data.stress_prediction.risk_score;
+    let stressLevel = finalRiskScore > 70 ? "High" : finalRiskScore > 30 ? "Medium" : "Low";
+
+    return { plant, suitability, statusColor, advisory, watering, finalRiskScore, stressLevel };
+  };
+
+  const insights = getPlantInsights();
+
   return (
     <div className="animate-fade-in">
       {/* Header & Search */}
@@ -170,8 +244,29 @@ const WeatherForecast = () => {
         </div>
       )}
 
-      {data && (
+      {data && insights && (
         <>
+          {/* Plant Compatibility Banner */}
+          {detectedPlantKey !== 'generic' && (
+            <div className="glass-card" style={{ padding: '1rem 1.5rem', marginBottom: '2rem', display: 'flex', justifyContent: 'space-between', alignItems: 'center', background: 'var(--surface-hover)', borderLeft: `4px solid ${insights.statusColor}` }}>
+              <div style={{ display: 'flex', alignItems: 'center', gap: '1rem' }}>
+                <div style={{ padding: '0.75rem', borderRadius: '12px', background: `${insights.statusColor}20`, color: insights.statusColor }}>
+                  <Leaf size={24} />
+                </div>
+                <div>
+                  <p style={{ fontSize: '0.875rem', color: 'var(--text-tertiary)' }}>Detected Plant Analysis</p>
+                  <h4 style={{ fontSize: '1.25rem', fontWeight: '700', color: 'var(--text-primary)' }}>{insights.plant.name}</h4>
+                </div>
+              </div>
+              <div style={{ textAlign: 'right' }}>
+                <span style={{ display: 'inline-block', padding: '0.25rem 1rem', borderRadius: '20px', fontSize: '0.875rem', fontWeight: '600', background: `${insights.statusColor}20`, color: insights.statusColor, marginBottom: '0.5rem' }}>
+                  {insights.suitability}
+                </span>
+                <p style={{ fontSize: '0.875rem', color: 'var(--text-secondary)' }}>{insights.advisory}</p>
+              </div>
+            </div>
+          )}
+
           {/* Stats Overview */}
           <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(200px, 1fr))', gap: '1.5rem', marginBottom: '2rem' }}>
             <div className="glass-card" style={{ padding: '1.5rem', display: 'flex', alignItems: 'center', gap: '1rem' }}>
@@ -229,7 +324,7 @@ const WeatherForecast = () => {
               
               <div style={{ textAlign: 'center', marginBottom: '2rem' }}>
                 <div style={{ fontSize: '3rem', fontWeight: '800', color: 'var(--text-primary)' }}>
-                  {Math.round(data.stress_prediction.risk_score)}<span style={{ fontSize: '1rem', color: 'var(--text-tertiary)' }}>/100</span>
+                  {Math.round(insights.finalRiskScore)}<span style={{ fontSize: '1rem', color: 'var(--text-tertiary)' }}>/100</span>
                 </div>
                 <div style={{ 
                   display: 'inline-block', 
@@ -238,10 +333,10 @@ const WeatherForecast = () => {
                   fontSize: '0.875rem', 
                   fontWeight: '600',
                   marginTop: '0.5rem',
-                  background: data.stress_prediction.risk_score > 70 ? '#fee2e2' : '#d1fae5',
-                  color: data.stress_prediction.risk_score > 70 ? '#b91c1c' : '#059669'
+                  background: insights.finalRiskScore > 70 ? '#fee2e2' : '#d1fae5',
+                  color: insights.finalRiskScore > 70 ? '#b91c1c' : '#059669'
                 }}>
-                  {data.stress_prediction.stress_level} Stress Level
+                  {insights.stressLevel} Stress Level
                 </div>
               </div>
 
@@ -272,8 +367,15 @@ const WeatherForecast = () => {
               </div>
 
               <div style={{ padding: '1rem', background: 'var(--surface-hover)', borderRadius: '12px', fontSize: '0.875rem', lineHeight: '1.5', color: 'var(--text-secondary)' }}>
-                <strong>🤖 AI Insight:</strong> {data.stress_prediction.explanation}
+                <strong>🤖 AI Insight:</strong> {detectedPlantKey !== 'generic' ? (loadingAdvisory ? 'Generating smart plant-specific advisory...' : (dynamicAdvisory || insights.advisory)) : data.stress_prediction.explanation}
               </div>
+              
+              {detectedPlantKey !== 'generic' && (
+                <div style={{ marginTop: '1rem', padding: '1rem', background: 'rgba(59, 130, 246, 0.1)', borderRadius: '12px', fontSize: '0.875rem', display: 'flex', gap: '0.75rem', alignItems: 'center', color: '#3b82f6' }}>
+                  <Droplet size={20} />
+                  <span><strong>Watering Guide:</strong> {insights.watering}</span>
+                </div>
+              )}
             </div>
           </div>
 

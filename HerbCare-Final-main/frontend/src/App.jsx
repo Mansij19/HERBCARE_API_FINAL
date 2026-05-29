@@ -12,14 +12,20 @@ import WeatherForecast from './pages/WeatherForecast';
 import PlantAdvisory from './pages/PlantAdvisory';
 import Chatbot from './pages/Chatbot';
 import Settings from './pages/Settings';
+import HerbalRemedy from './pages/HerbalRemedy';
+import StoreFront from './pages/Store/StoreFront';
+import ProductDetails from './pages/Store/ProductDetails';
+import Cart from './pages/Store/Cart';
+import Checkout from './pages/Store/Checkout';
+import { CartProvider } from './context/CartContext';
 import './index.css';
 
 function App() {
   return (
     <ThemeProvider>
-      {/* Router must wrap AuthProvider so useNavigate works inside AuthContext consumers */}
       <Router>
         <AuthProvider>
+          <CartProvider>
           <Routes>
             {/* Public routes */}
             <Route path="/login" element={<Login />} />
@@ -39,10 +45,16 @@ function App() {
               <Route path="weather" element={<WeatherForecast />} />
               <Route path="advisory" element={<PlantAdvisory />} />
               <Route path="chatbot" element={<Chatbot />} />
+              <Route path="herbal-remedy" element={<HerbalRemedy />} />
+              <Route path="store" element={<StoreFront />} />
+              <Route path="store/product/:id" element={<ProductDetails />} />
+              <Route path="store/cart" element={<Cart />} />
+              <Route path="store/checkout" element={<Checkout />} />
               <Route path="settings" element={<Settings />} />
               <Route path="*" element={<Navigate to="/" replace />} />
             </Route>
           </Routes>
+          </CartProvider>
         </AuthProvider>
       </Router>
     </ThemeProvider>

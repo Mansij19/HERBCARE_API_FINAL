@@ -113,6 +113,33 @@ async def get_plant_suitability(
         raise HTTPException(status_code=503, detail=str(e))
 
 
+@router.post("/dynamic")
+async def get_dynamic_advisory(
+    plant_name: str = Form(..., description="Name of the detected plant"),
+    city: str = Form(..., description="City name for weather context"),
+    db: AsyncSession = Depends(get_db),
+):
+    """
+    **Generate a dynamic AI recommendation based on plant and current weather.**
+    """
+    from services.chatbot_service import chatbot_service
+    
+    try:
+        # Fetch weather forecast stats for context
+        forecast = await weather_service.get_forecast(city=city, db=db)
+        stats = forecast.get("stats", {})
+        
+        # Get AI insight
+        ai_advisory = await chatbot_service.get_dynamic_advisory(plant_name, stats)
+        
+        return {
+            "status": "success",
+            "advisory": ai_advisory
+        }
+    except Exception as e:
+        logger.error(f"Dynamic advisory generation failed: {e}")
+        raise HTTPException(status_code=503, detail=str(e))
+
 @router.get("/alerts")
 async def get_alerts(limit: int = Query(20, ge=1, le=100)):
     """Retrieve recent high-risk alert log entries."""
